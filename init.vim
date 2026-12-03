@@ -1,3 +1,7 @@
+if has('termguicolors')
+  set termguicolors
+endif
+
 if has('win32') || has('win64')
   let $FZF_DEFAULT_COMMAND = 'fd --type f --hidden --exclude .git'
   " Speeds up :History and general searches
@@ -251,6 +255,11 @@ function! PatchSDProc()
   :%s/ = XBOX_LOAD_SCRATCH_DESC %\d\+, \(\d\+\), 0, %\d\+/ = XBOX_LOAD_SCRATCH_DESC $sgpr0, $sgpr1, \1, 0, $sgpr0, $sgpr1/g
 endfunction
 
+function! DoReplaceStdInt()
+  %s/\<uint\(\d\+\)_t\>/u\1/g
+  %s/\<int\(\d\+\)_t\>/i\1/g
+endfunction
+
 function! DoPruneDbg()
   :%s/, debug-location !\d\+;.\+\n/\r/g
   :%s/\ \+DBG_VALUE.\+\n//g
@@ -352,6 +361,8 @@ command! Wiki :e ~/Dropbox/wiki
 command! LoadConf :so ~/.vimrc
 command! Spell :spell spelllang=en_us
 command! PatchSD :call PatchSDProc()
+command! PatchSD :call PatchSDProc()
+command! ReplaceStdInt :call DoReplaceStdInt()
 command! ReloadConf :so ~/.vimrc | filetype detect
 command! SaveAsUTF8 :call SaveAsUTF8Function()
 command! -nargs=1 SetFontSize call SetFontSizeProc(<f-args>)
